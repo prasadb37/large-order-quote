@@ -1,0 +1,19 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: app-config
+  namespace: loq
+data:
+  ESTIMATION_SERVICE_URL: "http://estimation-service:8001"   # k8s DNS: <service-name>:<port>
+  MONGO_URL: "mongodb://mongo:27017"
+---
+# Demo only. Never commit real secrets: use Azure Key Vault or sealed-secrets.
+apiVersion: v1
+kind: Secret
+metadata:
+  name: app-secrets
+  namespace: loq
+type: Opaque
+stringData:
+  POSTGRES_PASSWORD: "quotes"
+  DATABASE_URL: "postgresql+psycopg2://quotes:quotes@postgres:5432/quotes"

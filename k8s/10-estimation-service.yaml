@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: estimation-service
+  namespace: loq
+spec:
+  replicas: 2
+  selector: { matchLabels: { app: estimation-service } }
+  strategy:
+    type: RollingUpdate          # zero-downtime deploys
+    rollingUpdate: { maxUnavailable: 0, maxSurge: 1 }
+  template:
+    metadata: { labels: { app: estimation-service } }
+    spec:
+      containers:
+        - name: estimation-service
+          image: estimation-service:local   # CI replaces this with the registry image tag
+          imagePullPolicy: IfNotPresent
+          ports: [{ containerPort: 8001 }]
+          env:
+            - name: MONGO_URL
+              valueFrom: { configMapKeyRef: { name: app-config, key: MONGO_URL } }
+          readinessProbe:
+            httpGet: { path: /health, port: 8001 }
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            httpGet: { path: /health, port: 8001 }
+            initialDelaySeconds: 10
+            periodSeconds: 20
+          resources:
+            requests: { cpu: 50m, memory: 96Mi }
+            limits: { cpu: 250m, memory: 256Mi }
+---
+apiVersion: v1
+kind: Service
+metadata: { name: estimation-service, namespace: loq }
+spec:
+  type: ClusterIP
+  selector: { app: estimation-service }
+  ports: [{ port: 8001, targetPort: 8001 }]
