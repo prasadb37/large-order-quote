@@ -10,7 +10,7 @@
 # DELETE everything when done:  az group delete -n rg-loq --yes
 set -euo pipefail
 
-LOCATION=centralindia
+LOCATION=southeastasia
 RG=rg-loq
 SUFFIX=$RANDOM                       # Azure resource names must be globally unique
 ACR=acrloq$SUFFIX
